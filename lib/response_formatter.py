@@ -59,6 +59,6 @@ def format_error_response(error, message):
   """Return a standard error response body."""
   
   return {
-    'answer': error,
+    'error': error,
     'message': message
   }

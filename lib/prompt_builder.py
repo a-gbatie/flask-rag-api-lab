@@ -2,11 +2,11 @@ def format_context_chunk(chunk):
   """Format one retrieved chunk for the prompt context block."""
   
   return (
-    f'Source ID: {chunk.get('source_id') or 'Unknown'}'\n
-    f'Title: {chunk.get('title') or 'Unknown'}'\n
-    f'Category: {chunk.get('category') or 'Unknown'}'\n
-    f'Section: {chunk.get('section') or 'Unknown'}'\n
-    f'Text: {chunk.get('text', '')}'
+    f"Source ID: {chunk.get('source_id') or 'Unknown'}\n"
+    f"Title: {chunk.get('title') or 'Unknown'}\n"
+    f"Category: {chunk.get('category') or 'Unknown'}\n"
+    f"Section: {chunk.get('section') or 'Unknown'}\n"
+    f"Text: {chunk.get('text', '')}"
   )
 
 def build_rag_prompt(question, context_chunks):
