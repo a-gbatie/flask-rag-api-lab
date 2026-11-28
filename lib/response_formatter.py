@@ -1,31 +1,64 @@
 FALLBACK_MESSAGE = (
-    "The approved customer success documents do not contain enough information "
-    "to answer that question. Review the relevant policy or contact a supervisor "
-    "before acting on this request."
+  "The approved customer success documents do not contain enough information "
+  "to answer that question. Review the relevant policy or contact a supervisor "
+  "before acting on this request."
 )
 
 
 def format_sources(context_chunks):
-    """Return source metadata for retrieved context chunks."""
-    # TODO: Return unique source dictionaries.
-    # TODO: Include id, title, category, section, and chunk_id.
-    # TODO: Do not include full text or distance values in source entries.
-    raise NotImplementedError("Implement format_sources().")
+  """Return source metadata for retrieved context chunks."""
+  sources = []
+  seen = set()
+
+  for chunk in context_chunks or []:
+    source = {
+      'id': chunk.get('source_id'),
+      'title': chunk.get('title'),
+      'category': chunk.get('category'),
+      'section': chunk.get('section'),
+      'chunk_id': chunk.get('id')
+    }
+
+    source_key = (
+      source['id'],
+      source['title'],
+      source['category'],
+      source['section'],
+      source['chunk_id']
+    )
+
+    if source_key in seen:
+      continue
+
+    seen.add(source_key)
+    sources.append(source)
+
+  return sources
+
 
 
 def format_success_response(answer, sources):
-    """Return the successful RAG API response body."""
-    # TODO: Return {"answer": cleaned_answer, "sources": sources_list}.
-    raise NotImplementedError("Implement format_success_response().")
+  """Return the successful RAG API response body."""
+  
+  return {
+    'answer': answer.strip(),
+    'sources': list(sources or [])
+  }
 
 
 def format_fallback_response(question=None):
-    """Return a safe response when there is not enough approved context."""
-    # TODO: Return FALLBACK_MESSAGE with an empty sources list.
-    raise NotImplementedError("Implement format_fallback_response().")
+  """Return a safe response when there is not enough approved context."""
+  
+  return {
+    'answer': FALLBACK_MESSAGE,
+    'sources': []
+  }
 
 
 def format_error_response(error, message):
-    """Return a standard error response body."""
-    # TODO: Return {"error": error, "message": message}.
-    raise NotImplementedError("Implement format_error_response().")
+  """Return a standard error response body."""
+  
+  return {
+    'answer': error,
+    'message': message
+  }

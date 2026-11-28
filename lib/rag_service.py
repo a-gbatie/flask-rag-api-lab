@@ -9,18 +9,42 @@ from lib.retrieval import DEFAULT_TOP_K, retrieve_context
 
 
 def answer_question(
-    question,
-    retriever=None,
-    prompt_builder=None,
-    model_client=None,
-    top_k=DEFAULT_TOP_K,
+  question,
+  retriever=None,
+  prompt_builder=None,
+  model_client=None,
+  top_k=DEFAULT_TOP_K,
 ):
-    """Run the full RAG workflow for a validated question."""
-    # TODO: Use provided dependencies when passed, otherwise use default helpers.
-    # TODO: Retrieve context before building the prompt.
-    # TODO: Return fallback response and do not call the model when context is empty.
-    # TODO: Build the prompt.
-    # TODO: Call the model client.
-    # TODO: Raise ModelClientError if the model answer is blank or unusable.
-    # TODO: Return formatted success response with answer and sources.
-    raise NotImplementedError("Implement answer_question().")
+  """Run the full RAG workflow for a validated question."""
+  if retriever is None:
+    retriever = retrieve_context
+
+  if prompt_builder is None:
+    prompt_builder = build_rag_prompt
+
+  if model_client is None:
+    model_client = generate_answer
+
+  context_chunks = retriever(question, top_k=top_k)
+
+  context_chunks = [
+    chunk
+    for chunk in (context_chunks or [])
+    if isinstance(chunk, dict)
+    and isinstance(chunk.get('text'), str)
+    and chunk['text'].strip()
+  ]
+
+  if not context_chunks:
+    return format_fallback_response(question)
+
+  prompt = prompt_builder(question, context_chunks)
+
+  answer = model_client(prompt)
+
+  if not isinstance(answer, str) or not answer.strip():
+    raise ModelClientError('Model returned no usable answer.')
+
+  sources = format_sources(context_chunks)
+
+  return format_success_response(answer, sources)
