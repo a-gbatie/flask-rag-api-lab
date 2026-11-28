@@ -2,303 +2,233 @@
 
 ## Overview
 
-You will be **implementing a Flask RAG API endpoint** within a **customer success knowledge-base scenario** in connection to **Identify → Assemble → Execute → Verify** with **request validation, Chroma retrieval, prompt and context engineering, model-client integration, source attribution, fallback behavior, and structured JSON response design** to a standard where your code passes the provided pytest test suite and returns a grounded answer with supporting sources.
+This project implements a Retrieval-Augmented Generation (RAG) API using Flask, ChromaDB, and Ollama.
 
-In this lab, you will connect the retrieval foundation from the previous module to a backend AI workflow. A RAG API helps an application retrieve relevant source material, place that context into a structured prompt, call a model, and return a response that users and developers can inspect.
+The API accepts customer success questions, retrieves relevant information from an approved knowledge base, constructs a grounded prompt, and generates an answer with supporting source metadata.
 
-The goal is not just to make an AI model respond. The goal is to build a backend workflow that controls what the model receives, avoids unsupported answers, and returns predictable data that a frontend could display.
+## Learning Objectives
 
-## You'll get
+- Build a REST API using Flask.
+- Validate and sanitize incoming JSON requests.
+- Retrieve relevant context using ChromaDB.
+- Construct structured, context-aware prompts.
+- Integrate a local language model using Ollama.
+- Handle invalid requests and model-service errors.
+- Return grounded answers with source attribution.
+- Implement a modular and testable RAG workflow.
 
-**Support:**
-
-- Starter Flask app structure
-- Starter files in `lib/`
-- A provided customer success knowledge base
-- A Chroma seeding script for manual local testing
-- A deterministic pytest suite
-- Mocked retrieval and model behavior in tests
-- Optional Ollama support for local experimentation
-
-**Rules:**
-
-- You may use the starter code, course lessons, Python documentation, and your notes.
-- You may run pytest as many times as needed.
-- You should not modify the test files for grading.
-- You should not hard-code answers for specific test questions.
-- You should not hard-code the test fixtures into your implementation.
-- You should not use LangChain for this lab.
-- You should implement Chroma retrieval in your code, but tests will mock retrieval where needed.
-- You do not need internet access or Ollama to pass the tests.
-- Ollama is optional for local manual testing after your tests pass.
-- Your grade is based on pytest results only.
-
-## You will be able to
-
-- **Validate** incoming JSON requests before the RAG workflow starts.
-- **Retrieve** relevant context from a Chroma-style collection.
-- **Normalize** Chroma query results into context chunks.
-- **Build** a structured RAG prompt from instructions, context, a user question, and response requirements.
-- **Call** a model client for local manual testing.
-- **Return** structured JSON with an answer and source metadata.
-- **Use** fallback behavior when approved context is missing.
-- **Verify** the backend workflow using pytest.
-
-## You'll show it by
-
-Creating and submitting a completed Flask RAG API project that implements:
-
-- `POST /api/ask`
-- `validate_question_payload()`
-- `format_chroma_results()`
-- `retrieve_context()`
-- `format_context_chunk()`
-- `build_rag_prompt()`
-- `generate_answer()`
-- `format_sources()`
-- `format_success_response()`
-- `format_fallback_response()`
-- `answer_question()`
-
-Your submission will be tested with `pytest`.
-
-## How you'll work
-
-This lab uses the technical process **Identify → Assemble → Execute → Verify**.
-
-That process fits a RAG API because you need to identify the endpoint contract, assemble the route and helper functions, execute the request through retrieval and generation, and verify the answer, sources, JSON shape, and fallback behavior.
-
-## To meet the standard, your work must
-
-- Pass the provided pytest suite.
-- Accept valid `POST /api/ask` requests.
-- Reject missing, blank, invalid, or too-short questions before retrieval.
-- Query Chroma using the user question and `top_k`.
-- Normalize retrieved context into dictionaries with text and source metadata.
-- Build a prompt with clear sections:
-  - `Instructions:`
-  - `Context:`
-  - `Question:`
-  - `Response Requirements:`
-- Instruct the model to use only approved context.
-- Return a JSON object with:
-  - `answer`
-  - `sources`
-- Include source metadata in successful grounded responses.
-- Return a safe fallback response when context is missing.
-- Return a clear service error response when the model client fails.
-- Keep route, validation, retrieval, prompt, model, response, and orchestration logic separated.
-
----
-
-## Scenario
-
-You are a junior backend developer on an internal tools team. The Customer Success department supports subscription customers who ask about plan changes, invoices, service credits, workspace exports, account access, and onboarding limits.
-
-Support representatives often ask natural-language questions such as:
-
-> Can I upgrade a customer today and explain what happens to billing?
-
-The approved information exists in customer success policy documents, but representatives do not always know which document to search. Your task is to build a small RAG API that retrieves relevant customer success context from Chroma, asks a local model to answer using that context, and returns an answer with sources.
-
-A strong answer should be:
-
-- grounded in retrieved context,
-- clear enough for a support representative to use,
-- careful about missing information,
-- and source-backed so the response can be reviewed.
-
----
-
-## Tools and resources
+## Technologies Used
 
 - Python 3.10
-- Visual Studio Code or another code editor
-- Terminal or integrated terminal
-- `pipenv`
 - Flask
 - ChromaDB
-- pytest
-- Optional: Ollama installed and running locally
-- Optional: a generation model such as `llama3.2`
+- Ollama
+- Llama 3.2
+- Requests
+- Pytest
+- Pipenv
+- Git and GitHub
 
----
+## Application Architecture
 
-## Instructions
+Each module has a specific responsibility:
 
-### Setup
+| File | Responsibility |
+| --- | --- |
+| `app.py` | Handles HTTP requests, responses, and status codes. |
+| `validation.py` | Validates and cleans incoming questions. |
+| `retrieval.py` | Retrieves and normalizes ChromaDB results. |
+| `prompt_builder.py` | Constructs grounded prompts using retrieved context. |
+| `model_client.py` | Communicates with the Ollama model service. |
+| `response_formatter.py` | Formats answers, sources, and errors. |
+| `rag_service.py` | Coordinates the complete RAG workflow. |
 
-Install dependencies:
+## RAG Workflow
+
+```text
+User Question
+      |
+      v
+Request Validation
+      |
+      v
+Context Retrieval (ChromaDB)
+      |
+      v
+Is Useful Context Available?
+      |
+      +--- No ---> Return Fallback Response
+      |
+     Yes
+      |
+      v
+Prompt Construction
+      |
+      v
+Model Generation (Ollama)
+      |
+      v
+Response Formatting
+      |
+      v
+JSON Answer and Sources
+```
+
+The application retrieves relevant context before calling the language model. If no useful context is available, it returns
+a safe fallback response without calling the model.
+
+## Installation
+
+Clone repository:
 
 ```bash
-pipenv install
+git clone git@github.com:a-gbatie/flask-rag-api-lab.git
+cd flask-rag-api-lab
+```
+
+Install the project dependencies:
+
+```bash
+pipenv install --python 3.10
+```
+
+Activate the virtual environment:
+
+```bash
 pipenv shell
 ```
 
-Run the tests:
+## Running the Application
+
+For manual local testing, ensure Ollama is installed and running.
+
+Download the language model:
 
 ```bash
-pytest
+ollama pull llama3.2
 ```
 
-The tests will fail at first. That is expected. Your job is to implement the starter functions until the test suite passes.
+Seed the ChromaDB knowledge base:
 
-### Step 1: Identify the RAG API goal and output contract
+```bash
+python seed_chroma.py
+```
 
-Your endpoint should receive:
+Start the Flask development server:
+
+```bash
+flask --app app run --debug
+```
+
+The API is available at:
+
+```text
+http://localhost:5000
+```
+
+## API Endpoint
+
+### POST /api/ask
+
+Accepts a customer success question and returns a grounded answer with supporting source metadata.
+
+### Example Request
 
 ```json
 {
   "question": "Can I upgrade a customer today?"
 }
-
-Your endpoint route must be:
-
-```http
-POST /api/ask
 ```
 
-A successful response must include:
-
-* answer
-* sources
-
-A fallback response must include a safe answer and an empty source list.
-
-### Step 2: Implement request validation
-
-Open `lib/validation.py`. Implement: `validate_question_payload(payload)`
-
-This function should:
-
-* Require a JSON object.
-* Require a question field.
-* Require the question to be a string.
-* Trim extra whitespace.
-* Reject blank questions.
-* Reject questions shorter than 3 characters.
-* Return the cleaned question and no error when valid.
-* Return no question and an error dictionary when invalid.
-
-### Step 3: Implement Chroma retrieval helpers
-
-Open `lib/retrieval.py`.
-
-Implement:
-* `get_chroma_collection()`
-* `format_chroma_results()`
-* `retrieve_context()`
-
-Your retrieval code should:
-
-* Connect to a local persistent Chroma collection.
-* Query with the user question.
-* Use the provided `top_k`.
-* Request documents, metadata, and distances.
-* Normalize Chroma's nested query result shape.
-* Return context chunks with text and source metadata.
-
-### Step 4: Implement prompt construction
-
-Open `lib/prompt_builder.py`.
-
-Implement:
-
-* `format_context_chunk()`
-* `build_rag_prompt()`
-
-Your prompt should include:
-
-```text
-Instructions:
-Context:
-Question:
-Response Requirements:
-```
-
-Your prompt should tell the model to:
-
-* Use only the approved context.
-* Avoid inventing unsupported details.
-* Identify missing information when context is incomplete.
-* Answer concisely.
-* Use source IDs when helpful.
-
-### Step 5: Implement the model client
-
-Open `lib/model_client.py`.
-
-Implement `generate_answer()`
-
-The model client should:
-
-* Send a prompt to Ollama's `/api/generate` endpoint.
-* Use `stream: false`.
-* Return the generated response text.
-* Raise `ModelClientError` if the model request fails.
-* Raise `ModelClientError` if the response is missing or unusable.
-
-The tests mock this behavior, so you do not need Ollama to pass pytest.
-
-### Step 6: Implement response formatting
-
-Open `lib/response_formatter.py`.
-
-Implement:
-* `format_sources()`
-* `format_success_response()`
-* `format_fallback_response()`
-* `format_error_response()`
-
-Your response formatting should:
-
-* Return source metadata without including full chunk text.
-* Avoid duplicate source entries.
-* Return an answer and sources list for success.
-* Return a safe fallback answer with sources: `[]`.
-* Return clear error dictionaries for validation or model-service failures.
-
-#### Step 7: Implement the RAG service
-
-Open `lib/rag_service.py`. Implement the `answer_question()` function.
-
-This function should coordinate the workflow:
-
-```text
-question
-→ retrieve context
-→ return fallback if no context
-→ build prompt
-→ call model
-→ format answer and sources
-```
-
-Do not call the model when no useful context is retrieved.
-
-#### Step 8: Implement the Flask route
-
-Open `app.py`. Implement:
-
-```http
-POST /api/ask
-```
-
-The route should:
-
-* Read the JSON request body.
-* Validate the question.
-* Return 400 for invalid input.
-* Call the RAG service for valid input.
-* Return 200 for successful or fallback RAG responses.
-* Return 502 for model-service errors.
-
-#### Step 9: Verify your work
-
-Run:
+### Example cURL Request
 
 ```bash
-pytest -q
+curl -X POST http://localhost:5000/api/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Can I upgrade a customer today?"}'
 ```
 
-Keep working until all tests pass.
+### Example Successful Response
 
+```json
+{
+  "answer": "Customers may upgrade immediately.",
+  "sources": [
+    {
+      "id": "SUB-101",
+      "title": "Subscription Plan Changes",
+      "category": "Billing",
+      "section": "Upgrades",
+      "chunk_id": "chunk-sub-101-a"
+    }
+  ]
+}
+```
+
+This example illustrates the response structure. Actual answers depend on the retrieved knowledge base context.
+
+### Example Fallback Response
+
+```json
+{
+  "answer": "The approved customer success documents do not contain enough information to answer that question. Review the relevant policy or contact a supervisor before acting on this request.",
+  "sources": []
+}
+```
+
+## Request Validation
+
+The API validates incoming requests by:
+
+- Requiring a JSON object.
+- Requiring a question field.
+- Ensuring the question is a string.
+- Removing leading and trailing whitespace.
+- Rejecting blank questions.
+- Rejecting questions shorter than three characters.
+
+## HTTP Status Codes
+
+| Status Code | Description |
+| --- | --- |
+| 200 OK | Successful answer or safe fallback response. |
+| 400 Bad Request | Missing or invalid request data. |
+| 502 Bad Gateway | Model-service failure. |
+
+## Grounding and Source Attribution
+
+The prompt instructs the language model to:
+
+- Use only the approved retrieved context.
+- Avoid inventing unsupported information.
+- Identify missing information when necessary.
+- Provide concise answers.
+- Reference source IDs when helpful.
+
+The API returns source metadata without exposing full retrieved document text or distance values.
+
+Duplicate source entries are removed during response formatting.
+
+## Testing
+
+Run the automated test suite:
+
+```bash
+pytest -v
+```
+
+The test suite covers:
+
+- Request validation.
+- Flask API behavior.
+- ChromaDB result normalization.
+- Context retrieval.
+- Prompt construction.
+- Model-client behavior and error handling.
+- Response formatting and source attribution.
+- RAG workflow orchestration.
+- Fallback behavior when context is unavailable.
+
+## Screenshot of Completed Tests
+
+![All 27 Automated Tests Passing](image.png)
